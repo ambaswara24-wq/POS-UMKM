@@ -283,20 +283,20 @@ function downloadReceiptPDF(id){
  let s=db.settings,lines=[s.shopName||'Toko UMKM',s.shopAddress||'',s.shopPhone||'','--------------------------------','STRUK PEMBELIAN',t.id,t.date+' '+t.time,'Kasir: '+t.cashier,'--------------------------------'];
  t.items.forEach(i=>{let name=String(i.name||'Produk');while(name.length>27){lines.push(name.slice(0,27));name=name.slice(27)}lines.push(name);lines.push(i.qty+' x '+money(i.price)+' = '+money(i.qty*i.price));});
  lines.push('--------------------------------','Subtotal: '+money(t.subtotal),'Diskon: '+money(t.discount),'TOTAL: '+money(t.total),t.method+': '+money(t.cash),'Kembalian: '+money(t.change),'','Terima kasih telah berbelanja!');
- const clean=v=>String(v??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\x20-\\x7E]/g,'?').replace(/\\\\/g,'\\\\\\\\').replace(/\\(/g,'\\\\(').replace(/\\)/g,'\\\\)');
  let wrapped=[];lines.forEach(line=>{line=String(line);if(line.length<=34){wrapped.push(line);return}while(line.length>34){wrapped.push(line.slice(0,34));line=line.slice(34)}if(line)wrapped.push(line)});
+ const clean=v=>Array.from(String(v??'')).map(ch=>ch==='\\'?'\\\\':ch==='('? '\\(':ch===')'?'\\)':(ch.charCodeAt(0)<32||ch.charCodeAt(0)>126)?'?':ch).join('');
  let pageH=Math.max(300,wrapped.length*14+55),y=pageH-32,commands=['BT','/F1 9 Tf'];
  wrapped.forEach((line,idx)=>{commands.push('1 0 0 1 14 '+y+' Tm ('+clean(line)+') Tj');y-=14;if(idx===0)commands.push('/F1 8 Tf')});
  commands.push('ET');
- const stream=commands.join('\\n'),objs=[];
+ const nl=String.fromCharCode(10),stream=commands.join(nl),objs=[];
  objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
  objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
  objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 226 '+pageH+'] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>';
  objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>';
- objs[5]='<< /Length '+stream.length+' >>\\nstream\\n'+stream+'\\nendstream';
- let pdf='%PDF-1.4\\n',offsets=[0];
- for(let i=1;i<=5;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\\n'+objs[i]+'\\nendobj\\n'}
- let xref=pdf.length;pdf+='xref\\n0 6\\n0000000000 65535 f \\n';for(let i=1;i<=5;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \\n';pdf+='trailer\\n<< /Size 6 /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
+ objs[5]='<< /Length '+stream.length+' >>'+nl+'stream'+nl+stream+nl+'endstream';
+ let pdf='%PDF-1.4'+nl,offsets=[0];
+ for(let i=1;i<=5;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj'+nl+objs[i]+nl+'endobj'+nl}
+ let xref=pdf.length;pdf+='xref'+nl+'0 6'+nl+'0000000000 65535 f '+nl;for(let i=1;i<=5;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n '+nl;pdf+='trailer'+nl+'<< /Size 6 /Root 1 0 R >>'+nl+'startxref'+nl+xref+nl+'%%EOF';
  let blob=new Blob([pdf],{type:'application/pdf'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='struk-'+t.id+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('PDF struk berhasil diunduh.');
 }
 function openProduct(id){let p=db.products.find(x=>x.id===id)||{};modalRoot.innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>${id?'Edit produk':'Tambah produk'}</h2><div class="form-grid"><div class="wide"><label>Nama produk *</label><input id="fName" value="${esc(p.name||'')}"></div><div><label>SKU / Kode</label><input id="fSku" value="${esc(p.sku||'')}"></div><div><label>Kategori</label><input id="fCat" value="${esc(p.category||'')}" placeholder="Makanan, Minuman..."></div><div><label>Harga modal *</label><input id="fCost" type="number" min="0" value="${p.cost??0}"></div><div><label>Harga jual *</label><input id="fPrice" type="number" min="0" value="${p.price??0}"></div><div><label>Stok *</label><input id="fStock" type="number" min="0" value="${p.stock??0}"></div><div><label>Stok minimum</label><input id="fMin" type="number" min="0" value="${p.minStock??db.settings.minStock}"></div></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Batal</button><button onclick="saveProduct('${id||''}')">Simpan produk</button></div></div></div>`}
