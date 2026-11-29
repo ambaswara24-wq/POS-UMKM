@@ -10,6 +10,58 @@
 @media(max-width:950px){.app{grid-template-columns:1fr}.sidebar{padding:10px 12px;gap:8px}.brand{padding:4px}.shopname,.sidebar-foot{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.topbar{height:58px;padding:0 16px}.content{padding:17px}.stats{grid-template-columns:repeat(2,1fr)}.two,.pos-layout{grid-template-columns:1fr}}
 @media(max-width:520px){.content{padding:12px}.stats{gap:9px}.card{padding:13px}.stat-value{font-size:20px}.page-head{align-items:center}.page-head h1{font-size:20px}.form-grid,.three,.report-cards{grid-template-columns:1fr}.topbar{padding:0 12px}.top-actions .muted{display:none}.pos-layout{gap:10px}}
 @media print{body *{visibility:hidden!important}#receiptPrint,#receiptPrint *{visibility:visible!important}#receiptPrint{position:absolute;left:0;top:0;width:78mm;padding:4mm;font:12px monospace;color:#000}.no-print{display:none!important}}
+
+/* Penyempurnaan responsif untuk ponsel, tablet, dan desktop */
+html{ -webkit-text-size-adjust:100%; }
+body{ overflow-x:hidden; }
+button,input,select,textarea{ min-height:40px; }
+.nav button{ min-height:42px; }
+.card,.modal,.login-box{ min-width:0; }
+.table-wrap{ max-width:100%; -webkit-overflow-scrolling:touch; }
+.product-grid{ grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr)); }
+img,svg,canvas{ max-width:100%; }
+@media (min-width:951px){
+  .sidebar{ position:sticky; top:0; height:100vh; overflow-y:auto; }
+  .content{ width:100%; }
+}
+@media (max-width:950px){
+  .sidebar{ position:sticky; top:0; z-index:10; }
+  .nav{ flex-wrap:nowrap; scrollbar-width:thin; padding-bottom:3px; }
+  .nav button{ flex:0 0 auto; }
+  .main{ min-width:0; }
+  .pos-layout{ grid-template-columns:minmax(0,1fr); }
+  .pos-layout>.card{ min-width:0; }
+}
+@media (max-width:680px){
+  .topbar{ position:sticky; top:0; z-index:8; }
+  .content{ padding:12px; }
+  .page-head{ flex-wrap:wrap; align-items:center; }
+  .page-head>button{ width:100%; }
+  .stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .two,.three,.report-cards{ grid-template-columns:minmax(0,1fr); }
+  .toolbar{ align-items:stretch; }
+  .toolbar .search,.toolbar input,.toolbar select{ max-width:none; width:100%!important; }
+  .form-grid{ grid-template-columns:minmax(0,1fr); }
+  .form-grid .wide{ grid-column:auto; }
+  .modal{ padding:17px; }
+  .modal-back{ padding:10px; }
+  .top-actions{ gap:6px; }
+  .top-actions button{ padding:8px 10px; }
+}
+@media (max-width:420px){
+  .brand{ font-size:18px; }
+  .nav button{ font-size:12px; padding:9px 10px; }
+  .stats{ gap:8px; }
+  .card{ padding:11px; border-radius:11px; }
+  .stat-value{ font-size:18px; overflow-wrap:anywhere; }
+  .page-head h1{ font-size:19px; }
+  .product-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .product-tile{ min-height:105px; padding:10px; }
+  .cart-line{ grid-template-columns:minmax(0,1fr) auto; }
+  .total-row.grand{ font-size:16px; }
+  .login-box{ padding:22px; }
+}
+
 </style>
 </head>
 <body>
